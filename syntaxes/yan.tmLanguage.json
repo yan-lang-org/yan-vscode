@@ -7,17 +7,21 @@
     { "include": "#comments" },
     { "include": "#char-literal" },
     { "include": "#lifetime" },
+    { "include": "#attribute" },
+    { "include": "#packed-modifier" },
     { "include": "#fn-definition" },
+    { "include": "#impl-definition" },
     { "include": "#type-definition" },
+    { "include": "#align-modifier" },
     { "include": "#use-path" },
     { "include": "#comptime-name" },
     { "include": "#keywords" },
-    { "include": "#reserved" },
     { "include": "#intrinsics" },
     { "include": "#prelude-types" },
     { "include": "#types" },
     { "include": "#numbers" },
     { "include": "#strings" },
+    { "include": "#msb-accessor" },
     { "include": "#enum-variant" },
     { "include": "#function-call" },
     { "include": "#operators" },
@@ -50,6 +54,17 @@
       "name": "storage.modifier.lifetime.yan",
       "match": "'[A-Za-z_][A-Za-z0-9_]*"
     },
+    "attribute": {
+      "match": "(@)(dll|lib|export)\\b",
+      "captures": {
+        "1": { "name": "punctuation.definition.annotation.yan" },
+        "2": { "name": "entity.name.attribute.yan" }
+      }
+    },
+    "packed-modifier": {
+      "name": "storage.modifier.packed.yan",
+      "match": "\\b(packed)\\b(?=\\s+(?:struct\\b|\\[))"
+    },
     "fn-definition": {
       "match": "\\b(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)",
       "captures": {
@@ -57,12 +72,25 @@
         "2": { "name": "entity.name.function.yan" }
       }
     },
+    "impl-definition": {
+      "match": "\\b(impl)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+(for)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": { "name": "keyword.declaration.yan" },
+        "2": { "name": "entity.name.type.yan" },
+        "3": { "name": "keyword.control.yan" },
+        "4": { "name": "entity.name.type.yan" }
+      }
+    },
     "type-definition": {
-      "match": "\\b(struct|enum)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "match": "\\b(struct|enum|trait|impl)\\s+([A-Za-z_][A-Za-z0-9_]*)",
       "captures": {
         "1": { "name": "keyword.declaration.yan" },
         "2": { "name": "entity.name.type.yan" }
       }
+    },
+    "align-modifier": {
+      "name": "keyword.other.modifier.yan",
+      "match": "\\b(align)\\b(?=\\s*\\(\\s*[0-9]+\\s*\\)\\s*\\{)"
     },
     "use-path": {
       "match": "\\b(use)\\s+([A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*)",
@@ -86,7 +114,15 @@
         },
         {
           "name": "keyword.declaration.yan",
-          "match": "\\b(fn|let|mut|struct|enum|use|comptime|as)\\b"
+          "match": "\\b(fn|let|mut|struct|enum|trait|impl|use|comptime|as)\\b"
+        },
+        {
+          "name": "keyword.declaration.yan",
+          "match": "\\b(extern)\\b(?=\\s+(?:fn|let)\\b)"
+        },
+        {
+          "name": "storage.modifier.unsafe.yan",
+          "match": "\\bunsafe\\b"
         },
         {
           "name": "constant.language.yan",
@@ -98,24 +134,20 @@
         }
       ]
     },
-    "reserved": {
-      "name": "keyword.other.reserved.yan",
-      "match": "\\b(impl|packed)\\b"
-    },
     "intrinsics": {
       "name": "support.function.builtin.yan",
-      "match": "\\b(println|print|len|size_of|align_of|exit)\\b"
+      "match": "\\b(println|print|len|size_of|align_of|exit|to_be_bytes|to_le_bytes|from_be_bytes|from_le_bytes|bswap16|bswap32|bswap64|bitrev16|bitrev32|bitrev64)\\b"
     },
     "prelude-types": {
       "name": "support.type.yan",
-      "match": "\\b(String|Vec|Box|Option|Result|HashMap)\\b"
+      "match": "\\b(String|Vec|Box|Option|Result|HashMap|RawPtr|File|Args|Env|Sys)\\b"
     },
     "types": {
       "name": "storage.type.yan",
-      "match": "\\b(i8|i16|i32|i64|u8|u16|u32|u64|usize|isize|f32|f64|bool|char)\\b"
+      "match": "\\b(usize|isize|str|bool|char|f32|f64|(?:i|u)(?:[1-9]|[1-5][0-9]|6[0-4]))\\b"
     },
     "numbers": {
-      "match": "\\b(?:(0[xX][0-9a-fA-F_]+)|(0[bB][01_]+)|(0[oO][0-7_]+)|([0-9][0-9_]*(?:\\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9]+)?))((?:i8|i16|i32|i64|u8|u16|u32|u64|f32|f64))?\\b",
+      "match": "\\b(?:(0[xX][0-9a-fA-F_]+)|(0[bB][01_]+)|(0[oO][0-7_]+)|([0-9][0-9_]*(?:\\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9]+)?))((?:(?:i|u)(?:[1-9]|[1-5][0-9]|6[0-4])|f(?:32|64)))?\\b",
       "captures": {
         "1": { "name": "constant.numeric.hex.yan" },
         "2": { "name": "constant.numeric.binary.yan" },
@@ -136,6 +168,13 @@
       "name": "constant.character.escape.yan",
       "match": "\\\\(?:[ntr0\\\\\"']|x[0-9a-fA-F]{2}|u\\{[0-9a-fA-F]{1,6}\\})"
     },
+    "msb-accessor": {
+      "name": "punctuation.accessor.yan",
+      "match": "\\.(msb)\\b(?=\\s*\\[)",
+      "captures": {
+        "1": { "name": "keyword.operator.msb.yan" }
+      }
+    },
     "enum-variant": {
       "name": "punctuation.accessor.double-colon.yan",
       "match": "::\\s*([A-Za-z_][A-Za-z0-9_]*)",
@@ -144,24 +183,26 @@
       }
     },
     "function-call": {
-      "match": "\\b(?!(?:if|else|while|loop|for|in|match|return|break|continue|defer|as|fn|let|mut|struct|enum|use|comptime|true|false|impl|packed|i8|i16|i32|i64|u8|u16|u32|u64|usize|isize|f32|f64|bool|char|String|Vec|Box|Option|Result|HashMap|println|print|len|size_of|align_of|exit)\\b)([A-Za-z_][A-Za-z0-9_]*)(?=\\s*\\()",
+      "match": "\\b(?!(?:if|else|while|loop|for|in|match|return|break|continue|defer|as|fn|let|mut|struct|enum|trait|impl|use|comptime|extern|unsafe|packed|align|true|false|str|bool|char|usize|isize|f32|f64|(?:i|u)(?:[1-9]|[1-5][0-9]|6[0-4])|String|Vec|Box|Option|Result|HashMap|RawPtr|File|Args|Env|Sys|println|print|len|size_of|align_of|exit|to_be_bytes|to_le_bytes|from_be_bytes|from_le_bytes|bswap16|bswap32|bswap64|bitrev16|bitrev32|bitrev64)\\b)([A-Za-z_][A-Za-z0-9_]*)(?=\\s*\\()",
       "captures": {
         "1": { "name": "variable.function.yan" }
       }
     },
     "operators": {
-      "match": "(->)|(=>)|(\\.\\.=|\\.\\.)|(::)|(<<=|>>=)|(==|!=|<=|>=)|(&&|\\|\\|)|(<<|>>)|(\\+=|-=|\\*=|/=|%=|&=|\\|=|\\^=)|([+\\-*/%<>!&|^~])",
+      "match": "(->)|(=>)|(\\.\\.=|\\.\\.)|(::)|(&mut)|(\\?)|(<<=|>>=)|(==|!=|<=|>=)|(&&|\\|\\|)|(<<|>>)|(\\+=|-=|\\*=|/=|%=|&=|\\|=|\\^=)|([+\\-*/%<>!&|^~=])",
       "captures": {
         "1": { "name": "keyword.operator.arrow.yan" },
         "2": { "name": "keyword.operator.fat-arrow.yan" },
         "3": { "name": "keyword.operator.range.yan" },
         "4": { "name": "punctuation.accessor.double-colon.yan" },
-        "5": { "name": "keyword.operator.assignment.compound.yan" },
-        "6": { "name": "keyword.operator.comparison.yan" },
-        "7": { "name": "keyword.operator.logical.yan" },
-        "8": { "name": "keyword.operator.bitwise.shift.yan" },
-        "9": { "name": "keyword.operator.assignment.compound.yan" },
-        "10": { "name": "keyword.operator.yan" }
+        "5": { "name": "keyword.operator.reference.mut.yan" },
+        "6": { "name": "keyword.operator.try.yan" },
+        "7": { "name": "keyword.operator.assignment.compound.yan" },
+        "8": { "name": "keyword.operator.comparison.yan" },
+        "9": { "name": "keyword.operator.logical.yan" },
+        "10": { "name": "keyword.operator.bitwise.shift.yan" },
+        "11": { "name": "keyword.operator.assignment.compound.yan" },
+        "12": { "name": "keyword.operator.yan" }
       }
     },
     "punctuation": {

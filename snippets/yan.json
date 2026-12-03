@@ -138,5 +138,65 @@
     "prefix": "arr",
     "body": ["let ${1:a}: [${2:i32}; ${3:N}] = [${4:0}; ${3:N}];"],
     "description": "定长数组（长度是类型的一部分）"
+  },
+  "trait": {
+    "prefix": "trait",
+    "body": ["trait ${1:Show} {", "\tfn ${2:show}(x: &${1:Show}) -> ${3:i32};", "}"],
+    "description": "trait 声明（方法只有签名，无函数体）"
+  },
+  "impl trait for type": {
+    "prefix": "impl",
+    "body": ["impl ${1:Trait} for ${2:Type} {", "\tfn ${3:method}(x: &${2:Type}) -> ${4:i32} {", "\t\t$0", "\t}", "}"],
+    "description": "trait 实现（impl Type 的不带 for 写法同样可用）"
+  },
+  "generic function": {
+    "prefix": "gfn",
+    "body": ["fn ${1:id}<${2:T}>(${3:x}: ${2:T}) -> ${2:T} {", "\treturn ${3:x};", "}"],
+    "description": "泛型函数（v1 只支持一个类型参数，单态化）"
+  },
+  "generic bound": {
+    "prefix": "cbound",
+    "body": ["fn ${1:shout}<${2:T}: ${3:Show}>(x: ${2:T}) {", "\t$0", "}"],
+    "description": "带 trait 约束的泛型函数 <T: Trait>"
+  },
+  "packed struct": {
+    "prefix": "packed",
+    "body": ["packed struct ${1:Header} {", "\t${2:kind}: u8,", "\t${3:len}: u32,", "}"],
+    "description": "紧排结构体（字段紧挨、整体对齐 1）"
+  },
+  "aligned struct": {
+    "prefix": "aligned",
+    "body": ["struct ${1:B} align(${2:8}) {", "\t${3:x}: u8,", "}"],
+    "description": "提高结构体对齐（struct S align(N)）"
+  },
+  "msb slice": {
+    "prefix": "msb",
+    "body": ["${1:reg}.msb[${2:hi}:${3:lo}]"],
+    "description": "按 MSB0 取位段（第 0 位是最高位）"
+  },
+  "try operator": {
+    "prefix": "try",
+    "body": ["let ${1:v} = ${2:parse(x)}?;"],
+    "description": "Result 错误传播（Err 提前 return，Option 不支持）"
+  },
+  "unsafe block": {
+    "prefix": "unsafe",
+    "body": ["unsafe {", "\t$0", "}"],
+    "description": "作用域化的 unsafe 标记（extern 调用 / RawPtr 转换）"
+  },
+  "dll extern fn": {
+    "prefix": "ffidll",
+    "body": ["@dll(\"${1:kernel32.dll}\")", "unsafe extern fn ${2:GetTickCount64}() -> ${3:u64};"],
+    "description": "从 DLL 导入外部函数（native-only）"
+  },
+  "lib extern fn": {
+    "prefix": "ffilib",
+    "body": ["@lib(\"${1:mylib.a}\")", "unsafe extern fn ${2:func}() -> ${3:i32};"],
+    "description": "从静态库导入外部函数（native-only）"
+  },
+  "extern let": {
+    "prefix": "ffilet",
+    "body": ["@dll(\"${1:x.dll}\")", "unsafe extern let ${2:NAME}: ${3:u32};"],
+    "description": "导入外部数据符号（用 RawPtr 接指针）"
   }
 }
