@@ -1,11 +1,9 @@
 # 砚 Yan · VS Code 扩展
 
-给 `.yan` 文件提供**语法高亮**与**格式化**。就这两件事，不掺别的。
+给 `.yan` 文件提供**语法高亮**与**格式化**。
 语法对齐 **yan 0.12.0**（规范见 [`yan-lang/docs/SPEC.md`](https://github.com/yan-lang-org/yan-lang/blob/main/docs/SPEC.md)，基线 2026-12-02）。
 
 ## 装
-
-两种方式，挑一个：
 
 ### 1. 直接放进扩展目录（不打包，改完立刻生效）
 
@@ -131,20 +129,6 @@ npm run highlight -- -v                           # 逐 token 打印 scope
 
 1. **幂等** —— `format(format(x)) === format(x)`，否则用户每按一次保存代码就抖一次；
 2. **不改语义** —— 格式化前后 `yan check` 结论一致，`yan run` 的输出逐字相同。
-
-## 发布 Release（手动上传）
-
-1. 定版本：改 `package.json` 的 `version`，同步 `package-lock.json` 和上面安装示例里的版本号。
-2. 跑自检：`npm run verify`、`npm run highlight`（后者先 `npm install --no-save vscode-textmate vscode-oniguruma`）。
-3. 打包：`npm run package`，生成 `yan-<版本>.vsix`。`*.vsix` 在 `.gitignore` 里，**不会进 git**，只作为 Release 附件上传。
-4. 提交并推送：`git add -A` → `git commit -m "feat: 更新语法高亮（vX.Y.Z）"` → `git push origin main`。
-5. 打 tag 并推送：`git tag -a vX.Y.Z -m "vX.Y.Z"` → `git push origin vX.Y.Z`。
-6. 打开 `https://github.com/yan-lang-org/yan-vscode/releases/new`：
-   - **Choose a tag** 选刚推上去的 `vX.Y.Z`，别新建草稿 tag；
-   - **Release title** 填 `vX.Y.Z`，正文写清语法基线（如「对齐 yan 0.12.0」）和主要变更；
-   - 把本地的 `yan-X.Y.Z.vsix` 拖进 **Attach binaries / drag and drop here**，不要只传源码压缩包；
-   - 点 **Publish release**。
-7. 验收：VS Code 里 `Extensions → ··· → Install from VSIX` 装一遍，打开 `.yan` 文件确认高亮。
 
 ## 已知边界
 
